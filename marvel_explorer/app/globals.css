@@ -3,24 +3,281 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --focus-ring: #2563eb;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-focus-ring: var(--focus-ring);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
+:root[data-theme="dark"],
+:root.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --focus-ring: #60a5fa;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --focus-ring: #60a5fa;
   }
 }
 
+html,
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Smooth page transitions with no flash */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page-transition {
+  animation: pageFadeIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Interactive states: hover, focus-visible, active, disabled */
+a,
+button,
+[role="button"],
+input,
+select,
+textarea {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 100ms ease,
+    opacity 150ms ease;
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+button:not(:disabled):hover,
+[role="button"]:not([aria-disabled="true"]):hover,
+a:hover {
+  opacity: 0.9;
+}
+
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active,
+input[type="button"]:not(:disabled):active,
+input[type="submit"]:not(:disabled):active,
+input[type="reset"]:not(:disabled):active,
+a:active {
+  transform: scale(0.98);
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Short staggered fade & slide on page load */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: fadeSlideIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-delay-1 {
+  animation-delay: 60ms;
+}
+
+.animate-delay-2 {
+  animation-delay: 120ms;
+}
+
+.animate-delay-3 {
+  animation-delay: 180ms;
+}
+
+/* Fade sections in on scroll, once only */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Micro-animations: icon, toggle, checkbox, and card */
+.icon-nudge {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.icon-nudge:hover,
+.group:hover .icon-nudge {
+  transform: scale(1.1) rotate(-3deg);
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.toggle-thumb {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toggle-switch:active .toggle-thumb {
+  transform: scaleX(1.12);
+}
+
+@keyframes checkboxPop {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.checkbox-pop {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.checkbox-pop:checked {
+  animation: checkboxPop 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-interactive {
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.14);
+}
+
+.card-interactive:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* Layout-matching skeleton placeholders */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(128, 128, 128, 0.14) 25%,
+    rgba(128, 128, 128, 0.24) 50%,
+    rgba(128, 128, 128, 0.14) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+  border-radius: 0.375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-enter,
+  .page-transition,
+  .reveal-on-scroll,
+  .icon-nudge,
+  .toggle-switch,
+  .toggle-thumb,
+  .checkbox-pop,
+  .card-interactive,
+  .skeleton {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .icon-nudge:hover,
+  .group:hover .icon-nudge,
+  .toggle-switch:active .toggle-thumb,
+  .checkbox-pop:checked,
+  .card-interactive:hover,
+  .card-interactive:active {
+    animation: none;
+    transform: none;
+  }
+
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    transition: none;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active,
+  input[type="button"]:not(:disabled):active,
+  input[type="submit"]:not(:disabled):active,
+  input[type="reset"]:not(:disabled):active,
+  a:active {
+    transform: none;
+  }
 }
